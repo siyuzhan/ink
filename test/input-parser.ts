@@ -16,6 +16,14 @@ test('passes through plain text chunks', t => {
 	t.deepEqual(parseChunks(['hello', ' ', 'world']), ['hello', ' ', 'world']);
 });
 
+test('splits delete key from adjacent text in one chunk', t => {
+	t.deepEqual(parseChunks(['\u007F\uAC00']), ['\u007F', '\uAC00']);
+});
+
+test('splits backspace key from adjacent text in one chunk', t => {
+	t.deepEqual(parseChunks(['ab\b\uAC00']), ['ab', '\b', '\uAC00']);
+});
+
 test('keeps plain text and control sequences separate', t => {
 	t.deepEqual(parseChunks(['a\u001B[Ab']), ['a', '\u001B[A', 'b']);
 });

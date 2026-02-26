@@ -1,4 +1,6 @@
 const escape = '\u001B';
+const backspace = '\b';
+const deleteCharacter = '\u007F';
 
 type ParsedInput = {
 	readonly events: string[];
@@ -120,6 +122,19 @@ const parseEscapedCodePoint = (
 	};
 };
 
+const findNextBoundaryIndex = (input: string, startIndex: number): number => {
+	let boundaryIndex = input.indexOf(escape, startIndex);
+
+	for (const key of [backspace, deleteCharacter]) {
+		const index = input.indexOf(key, startIndex);
+		if (index !== -1 && (boundaryIndex === -1 || index < boundaryIndex)) {
+			boundaryIndex = index;
+		}
+	}
+
+	return boundaryIndex;
+};
+
 const parseKeypresses = (input: string): ParsedInput => {
 	const events: string[] = [];
 	let index = 0;
@@ -129,14 +144,27 @@ const parseKeypresses = (input: string): ParsedInput => {
 	});
 
 	while (index < input.length) {
-		const escapeIndex = input.indexOf(escape, index);
-		if (escapeIndex === -1) {
+		const boundaryIndex = findNextBoundaryIndex(input, index);
+		if (boundaryIndex === -1) {
 			events.push(input.slice(index));
 			return {
 				events,
 				pending: '',
 			};
 		}
+
+		const boundaryCharacter = input[boundaryIndex]!;
+		if (boundaryCharacter !== escape) {
+			if (boundaryIndex > index) {
+				events.push(input.slice(index, boundaryIndex));
+			}
+
+			events.push(boundaryCharacter);
+			index = boundaryIndex + 1;
+			continue;
+		}
+
+		const escapeIndex = boundaryIndex;
 
 		if (escapeIndex > index) {
 			events.push(input.slice(index, escapeIndex));
