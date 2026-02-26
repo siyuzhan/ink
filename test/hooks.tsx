@@ -291,6 +291,13 @@ test.serial('useInput - handle delete', async t => {
 	t.true(ps.output.includes('exited'));
 });
 
+test.serial('useInput - split delete + CJK text from one chunk', async t => {
+	const ps = term('use-input', ['deleteThenCjk']);
+	ps.write('\u007F\uAC00');
+	await ps.waitForExit();
+	t.true(ps.output.includes('exited'));
+});
+
 test.serial('useInput - handle remove (delete)', async t => {
 	const ps = term('use-input', ['remove']);
 	ps.write('\u001B[3~');

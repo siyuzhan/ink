@@ -5,6 +5,8 @@ import {render, useInput, useApp} from '../../src/index.js';
 function UserInput({test}: {readonly test: string | undefined}) {
 	const {exit} = useApp();
 	const rapidDownArrowCountRef = React.useRef(0);
+	const deleteThenCjkEventsRef = React.useRef<string[]>([]);
+	const cjkCharacter = '\uAC00';
 
 	React.useEffect(() => {
 		if (test !== 'rapidArrowsEnter') {
@@ -90,6 +92,32 @@ function UserInput({test}: {readonly test: string | undefined}) {
 
 		if (test === 'metaUpperO' && input === 'O' && key.meta) {
 			exit();
+			return;
+		}
+
+		if (test === 'deleteThenCjk') {
+			if (!key.delete && input.includes('\u007F')) {
+				throw new Error(
+					'Expected delete byte to be emitted as a separate key event',
+				);
+			}
+
+			deleteThenCjkEventsRef.current.push(key.delete ? 'delete' : input);
+
+			if (deleteThenCjkEventsRef.current.length === 2) {
+				if (
+					deleteThenCjkEventsRef.current[0] === 'delete' &&
+					deleteThenCjkEventsRef.current[1] === cjkCharacter
+				) {
+					exit();
+					return;
+				}
+
+				throw new Error(
+					`Expected delete then "${cjkCharacter}", received ${JSON.stringify(deleteThenCjkEventsRef.current)}`,
+				);
+			}
+
 			return;
 		}
 
