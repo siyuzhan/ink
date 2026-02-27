@@ -21,7 +21,7 @@ It uses [Yoga](https://github.com/facebook/yoga) to build Flexbox layouts in the
 If you are already familiar with React, you already know Ink.
 
 Since Ink is a React renderer, all features of React are supported.
-Head over to the [React](https://reactjs.org) website for documentation on how to use it.
+Head over to the [React](https://react.dev) website for documentation on how to use it.
 Only Ink's methods are documented in this readme.
 
 ---
@@ -148,10 +148,12 @@ render(<Counter />);
   - [`useFocus`](#usefocusoptions)
   - [`useFocusManager`](#usefocusmanager)
   - [`useCursor`](#usecursor)
+  - [`useIsScreenReaderEnabled`](#useisscreenreaderenabled)
 - [API](#api)
 - [Testing](#testing)
 - [Using React Devtools](#using-react-devtools)
 - [Screen Reader Support](#screen-reader-support)
+- [Creating Components](#creating-components)
 - [Useful Components](#useful-components)
 - [Useful Hooks](#useful-hooks)
 - [Examples](#examples)
@@ -370,6 +372,19 @@ If `truncate-*` is passed, Ink will truncate text instead, resulting in one line
 </Box>
 //=> '…World'
 ```
+
+#### aria-label
+
+Type: `string`
+
+A label for the element for screen readers. When a screen reader is enabled, this value will be displayed instead of the children. See [Screen Reader Support](#screen-reader-support) for more.
+
+#### aria-hidden
+
+Type: `boolean`\
+Default: `false`
+
+Hide the element from screen readers. When `true` and a screen reader is enabled, the element will not be rendered. See [Screen Reader Support](#screen-reader-support) for more.
 
 ### `<Box>`
 
@@ -1200,6 +1215,10 @@ Background colors work with borders and padding:
 
 See example in [examples/box-backgrounds](examples/box-backgrounds/box-backgrounds.tsx).
 
+#### Accessibility
+
+`<Box>` supports ARIA props for [screen reader support](#screen-reader-support): `aria-label`, `aria-hidden`, `aria-role`, and `aria-state`.
+
 ### `<Newline>`
 
 Adds one or more newline (`\n`) characters.
@@ -1462,6 +1481,12 @@ Output of child components.
 Type: `number`
 
 The zero-indexed line number of the line that's currently being transformed.
+
+#### accessibilityLabel
+
+Type: `string`
+
+Screen-reader-specific text to output. When a screen reader is enabled and this prop is set, it will be displayed instead of the transformed children. Useful for providing a readable alternative when the visual transformation would be confusing for screen readers.
 
 ## Hooks
 
@@ -2248,6 +2273,37 @@ When the kitty keyboard protocol is enabled, input handling changes in several w
   - `Escape` key vs `Ctrl+[` - these are disambiguated.
 - **Event types.** With the `reportEventTypes` flag, key press, repeat, and release events are distinguished via `key.eventType`.
 
+#### kittyFlags
+
+An object mapping kitty keyboard protocol flag names to their bitmask values. Useful when you need to work with the protocol flags at a lower level.
+
+```js
+import {kittyFlags} from 'ink';
+
+// kittyFlags.disambiguateEscapeCodes === 1
+// kittyFlags.reportEventTypes === 2
+// kittyFlags.reportAlternateKeys === 4
+// kittyFlags.reportAllKeysAsEscapeCodes === 8
+// kittyFlags.reportAssociatedText === 16
+```
+
+#### kittyModifiers
+
+An object mapping modifier key names to their bitmask values as used in the kitty keyboard protocol's CSI u sequences.
+
+```js
+import {kittyModifiers} from 'ink';
+
+// kittyModifiers.shift === 1
+// kittyModifiers.alt === 2
+// kittyModifiers.ctrl === 4
+// kittyModifiers.super === 8
+// kittyModifiers.hyper === 16
+// kittyModifiers.meta === 32
+// kittyModifiers.capsLock === 64
+// kittyModifiers.numLock === 128
+```
+
 #### renderToString(tree, options?)
 
 Returns: `string`
@@ -2369,7 +2425,7 @@ This function is useful when your component needs to know the amount of availabl
 Type: `MutableRef`
 
 A reference to a `<Box>` element captured with the `ref` property.
-See [Refs](https://reactjs.org/docs/refs-and-the-dom.html) for more information on how to capture references.
+See [Refs](https://react.dev/learn/referencing-values-with-refs) for more information on how to capture references.
 
 ```jsx
 import {render, measureElement, Box, Text} from 'ink';
@@ -2496,18 +2552,22 @@ The role of the element.
 Supported values:
 - `button`
 - `checkbox`
-- `radio`
-- `radiogroup`
+- `combobox`
 - `list`
+- `listbox`
 - `listitem`
 - `menu`
 - `menuitem`
+- `option`
 - `progressbar`
+- `radio`
+- `radiogroup`
 - `tab`
 - `tablist`
+- `table`
+- `textbox`
 - `timer`
 - `toolbar`
-- `table`
 
 ##### aria-state
 
@@ -2516,9 +2576,14 @@ Type: `object`
 The state of the element.
 
 Supported values:
+- `busy` (boolean)
 - `checked` (boolean)
 - `disabled` (boolean)
 - `expanded` (boolean)
+- `multiline` (boolean)
+- `multiselectable` (boolean)
+- `readonly` (boolean)
+- `required` (boolean)
 - `selected` (boolean)
 
 ## Creating Components
