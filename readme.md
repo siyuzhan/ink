@@ -21,7 +21,7 @@ It uses [Yoga](https://github.com/facebook/yoga) to build Flexbox layouts in the
 If you are already familiar with React, you already know Ink.
 
 Since Ink is a React renderer, all features of React are supported.
-Head over to the [React](https://reactjs.org) website for documentation on how to use it.
+Head over to the [React](https://react.dev) website for documentation on how to use it.
 Only Ink's methods are documented in this readme.
 
 ---
@@ -148,6 +148,7 @@ render(<Counter />);
   - [`useFocus`](#usefocusoptions)
   - [`useFocusManager`](#usefocusmanager)
   - [`useCursor`](#usecursor)
+  - [`useIsScreenReaderEnabled`](#useisscreenreaderenabled)
 - [API](#api)
 - [Testing](#testing)
 - [Using React Devtools](#using-react-devtools)
@@ -440,17 +441,15 @@ You can also set it as a percentage, which will calculate the height based on th
 
 ##### minWidth
 
-Type: `number`
+Type: `number` `string`
 
-Sets a minimum width of the element.
-Percentages aren't supported yet; see https://github.com/facebook/yoga/issues/872.
+Sets a minimum width of the element. You can also set it as a percentage, which will calculate the minimum width based on the width of the parent element.
 
 ##### minHeight
 
-Type: `number`
+Type: `number` `string`
 
-Sets a minimum height of the element.
-Percentages aren't supported yet; see https://github.com/facebook/yoga/issues/872.
+Sets a minimum height of the element. You can also set it as a percentage, which will calculate the minimum height based on the height of the parent element.
 
 #### Padding
 
@@ -756,7 +755,7 @@ See [flex-wrap](https://css-tricks.com/almanac/properties/f/flex-wrap/).
 ##### alignItems
 
 Type: `string`\
-Allowed values: `flex-start` `center` `flex-end`
+Allowed values: `flex-start` `center` `flex-end` `stretch`
 
 See [align-items](https://css-tricks.com/almanac/properties/a/align-items/).
 
@@ -1854,7 +1853,9 @@ const Example = () => {
 
 A component that uses the `useFocus` hook becomes "focusable" to Ink, so when the user presses <kbd>Tab</kbd>, Ink will switch focus to this component.
 If there are multiple components that execute the `useFocus` hook, focus will be given to them in the order in which these components are rendered.
-This hook returns an object with an `isFocused` boolean property, which determines whether this component is focused.
+This hook returns an object with the following properties:
+- `isFocused` - a boolean that determines whether this component is focused.
+- `focus(id)` - a function to programmatically focus the component with the given `id`.
 
 #### options
 
@@ -2496,18 +2497,22 @@ The role of the element.
 Supported values:
 - `button`
 - `checkbox`
-- `radio`
-- `radiogroup`
+- `combobox`
 - `list`
+- `listbox`
 - `listitem`
 - `menu`
 - `menuitem`
+- `option`
 - `progressbar`
+- `radio`
+- `radiogroup`
 - `tab`
 - `tablist`
+- `table`
+- `textbox`
 - `timer`
 - `toolbar`
-- `table`
 
 ##### aria-state
 
@@ -2516,9 +2521,14 @@ Type: `object`
 The state of the element.
 
 Supported values:
+- `busy` (boolean)
 - `checked` (boolean)
 - `disabled` (boolean)
 - `expanded` (boolean)
+- `multiline` (boolean)
+- `multiselectable` (boolean)
+- `readonly` (boolean)
+- `required` (boolean)
 - `selected` (boolean)
 
 ## Creating Components
